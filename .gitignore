@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secretos y credenciales (nunca al repo)
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Lambdas empaquetadas
+*.zip
+
+# LocalStack
+volume/
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store

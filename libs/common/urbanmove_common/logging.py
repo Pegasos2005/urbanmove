@@ -1,0 +1,40 @@
+"""Logging estructurado en JSON con correlation id (compatible con CloudWatch Logs Insights)."""
+
+import json
+import logging
+import sys
+from datetime import UTC, datetime
+
+from urbanmove_common.correlation import _correlation_id
+
+
+class JsonFormatter(logging.Formatter):
+    def __init__(self, service: str) -> None:
+        super().__init__()
+        self.service = service
+
+    def format(self, record: logging.LogRecord) -> str:
+        entry = {
+            "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
+            "level": record.levelname,
+            "service": self.service,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "correlation_id": _correlation_id.get(),
+        }
+        extra = getattr(record, "extra_fields", None)
+        if extra:
+            entry.update(extra)
+        if record.exc_info:
+            entry["exception"] = self.formatException(record.exc_info)
+        return json.dumps(entry, default=str)
+
+
+def configure_logging(service: str, level: str = "INFO") -> logging.Logger:
+    """Configura el logger raíz para emitir JSON por stdout."""
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(JsonFormatter(service))
+    root = logging.getLogger()
+    root.handlers = [handler]
+    root.setLevel(level)
+    return logging.getLogger(service)

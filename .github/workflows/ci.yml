@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-packages --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  test:
+    name: Tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-packages --frozen
+      - run: uv run pytest --junitxml=test-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+
+  build-images:
+    name: Build ${{ matrix.service }}
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Añadir aquí cada nuevo microservicio con Dockerfile.
+        service: [zones]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: |
+          docker build -f services/${{ matrix.service }}/Dockerfile \
+            -t urbanmove/${{ matrix.service }}:${{ github.sha }} .
+      - name: Smoke test
+        run: |
+          docker run -d --name svc -p 8000:8000 urbanmove/${{ matrix.service }}:${{ github.sha }}
+          for i in $(seq 1 20); do
+            curl -sf localhost:8000/health && exit 0
+            sleep 1
+          done
+          docker logs svc
+          exit 1
