@@ -85,3 +85,9 @@ build + smoke test de la imagen Docker de cada servicio.
 - **LocalStack:** se usa `4.14.0` porque las versiones `2026.x` requieren
   `LOCALSTACK_AUTH_TOKEN` (ver `.env.example`).
 - **Credenciales:** nunca se versionan. AWS Academy se configura en `~/.aws/credentials`.
+
+## Equipo
+
+Cristian Tomás Vega Appelqvist ([@Pegasos2005](https://github.com/Pegasos2005)) y
+Helen González Báez ([@heleengb](https://github.com/heleengb)).
+Reparto y calendario en [docs/planificacion.md](docs/planificacion.md).
