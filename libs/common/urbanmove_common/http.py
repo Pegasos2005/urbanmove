@@ -6,8 +6,8 @@ from typing import Any
 
 import httpx
 
-from urbanmove_common.auth import service_token
-from urbanmove_common.correlation import CORRELATION_HEADER, get_correlation_id
+from urbanmove_common.context import CORRELATION_HEADER, get_correlation_id
+from urbanmove_common.tokens import service_token
 
 logger = logging.getLogger(__name__)
 

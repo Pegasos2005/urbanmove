@@ -4,7 +4,7 @@ from typing import Any
 
 import boto3
 
-from urbanmove_common.auth import Role, create_token
+from urbanmove_common.tokens import Role, create_token
 
 
 class FakePublisher:

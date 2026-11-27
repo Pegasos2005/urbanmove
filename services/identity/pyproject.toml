@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Microservicio Identidad: credenciales, login, JWT y roles"
 requires-python = ">=3.12"
 dependencies = [
-    "urbanmove-common",
+    "urbanmove-common[service]",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.34",
     "boto3>=1.38",

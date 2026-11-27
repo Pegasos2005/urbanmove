@@ -20,7 +20,7 @@ from typing import Any
 import boto3
 from botocore.exceptions import ClientError
 
-from urbanmove_common.correlation import set_correlation_id
+from urbanmove_common.context import set_correlation_id
 
 logger = logging.getLogger(__name__)
 

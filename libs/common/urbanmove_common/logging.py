@@ -5,7 +5,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 
-from urbanmove_common.correlation import _correlation_id
+from urbanmove_common.context import correlation_id_var
 
 
 class JsonFormatter(logging.Formatter):
@@ -20,7 +20,7 @@ class JsonFormatter(logging.Formatter):
             "service": self.service,
             "logger": record.name,
             "message": record.getMessage(),
-            "correlation_id": _correlation_id.get(),
+            "correlation_id": correlation_id_var.get(),
         }
         extra = getattr(record, "extra_fields", None)
         if extra:

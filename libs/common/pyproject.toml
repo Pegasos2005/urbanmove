@@ -1,14 +1,18 @@
 [project]
 name = "urbanmove-common"
-version = "0.2.0"
-description = "Utilidades compartidas: eventos, logging, correlation id, auth, cliente HTTP y consumidor SQS"
+version = "0.3.0"
+description = "Utilidades compartidas: eventos, logging, correlation id, tokens, cliente HTTP y consumidor SQS"
 requires-python = ">=3.12"
+# Núcleo sin FastAPI para que las Lambdas lo puedan empaquetar ligero.
 dependencies = [
     "boto3>=1.38",
-    "fastapi>=0.115",
     "httpx>=0.28",
     "pyjwt>=2.10",
 ]
+
+[project.optional-dependencies]
+# Necesario para auth.py, correlation.py y service.py (microservicios FastAPI).
+service = ["fastapi>=0.115"]
 
 [build-system]
 requires = ["hatchling"]
