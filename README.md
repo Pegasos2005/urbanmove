@@ -10,7 +10,7 @@ Proyecto final de **Computación en la Nube** — Grado en Ingeniería Informát
 ```
 libs/common/          Utilidades compartidas: envelope de eventos, logging JSON, correlation id
 services/<servicio>/  Un microservicio por carpeta (FastAPI + Dockerfile + tests)
-lambdas/              Funciones Lambda
+lambdas/<nombre>/     Funciones Lambda (paquete Python + tests)
 apps/                 Clientes: app de usuarios, app de mantenimiento, dashboard
 infra/terraform/      Infraestructura AWS como código
 infra/localstack/     Inicialización del entorno local (tablas, bus, bucket, semillas)
@@ -59,6 +59,32 @@ curl localhost:8003/profiles/<user_id> -H "Authorization: Bearer $TOKEN"
 
 Parar y borrar el entorno: `docker compose down`.
 
+## Lambdas
+
+| Lambda | Cola de entrada | Qué hace |
+|---|---|---|
+| `reservation-expiry` | `reservation-expiry` (retraso = TTL de reserva) | Llama a `POST /reservations/{id}/expire` |
+| `datalake-ingest` | `datalake-ingest` (todos los eventos) | Escribe en S3 `raw/`, `trusted/` o `quarantine/` |
+
+```bash
+./scripts/package_lambda.sh --all     # genera build/lambdas/<nombre>.zip (python3.13, x86_64)
+./scripts/deploy_lambdas_local.sh     # crea/actualiza las Lambdas en LocalStack y sus colas
+```
+
+Para la demo de expiración, usar un TTL corto en ambos lados:
+
+```bash
+RESERVATION_TTL_SECONDS=60 docker compose up -d
+RESERVATION_TTL_SECONDS=60 ./scripts/deploy_lambdas_local.sh
+```
+
+Consultar el Data Lake local:
+
+```bash
+AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 \
+  aws --endpoint-url http://localhost:4566 s3 ls --recursive s3://urbanmove-datalake-local/trusted/
+```
+
 ## Desarrollo
 
 ```bash
@@ -94,7 +120,8 @@ build + smoke test de la imagen Docker de cada servicio.
 
 ## Notas
 
-- **SELinux (Fedora/RHEL):** los volúmenes del compose usan la opción `:z`.
+- **SELinux (Fedora/RHEL):** los volúmenes del compose usan la opción `:z` y LocalStack usa
+  `security_opt: label=disable` para poder lanzar Lambdas a través de `docker.sock`.
 - **LocalStack:** se usa `4.14.0` porque las versiones `2026.x` requieren
   `LOCALSTACK_AUTH_TOKEN` (ver `.env.example`).
 - **Credenciales:** nunca se versionan. AWS Academy se configura en `~/.aws/credentials`.
@@ -103,4 +130,5 @@ build + smoke test de la imagen Docker de cada servicio.
 
 Cristian Tomás Vega Appelqvist ([@Pegasos2005](https://github.com/Pegasos2005)) y
 Helen González Báez ([@heleengb](https://github.com/heleengb)).
-Reparto y calendario en [docs/planificacion.md](docs/planificacion.md).
+Reparto y calendario en [docs/planificacion.md](docs/planificacion.md); encargo detallado de cada
+fase en [docs/fases/](docs/fases/README.md).

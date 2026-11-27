@@ -57,3 +57,17 @@ jobs:
           done
           docker logs svc
           exit 1
+
+  lambdas:
+    name: Package Lambdas
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Package
+        run: ./scripts/package_lambda.sh --all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambdas
+          path: build/lambdas/*.zip
