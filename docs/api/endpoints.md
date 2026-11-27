@@ -11,6 +11,10 @@ Convenciones comunes:
 - Errores con formato `{"detail": "..."}`. Códigos: `400/422` validación, `401` sin token, `403` rol
   insuficiente, `404` no existe, `409` conflicto de estado, `503` dependencia no disponible.
 - Todos los servicios exponen `GET /health` (liveness) y `GET /ready` (readiness).
+- **Cada servicio tiene prefijos de ruta propios** (en AWS comparten un ALB con enrutado por ruta):
+  `/auth` identity · `/profiles` · `/zones` · `/inventory` · `/availability` y `/vehicles` availability ·
+  `/telemetry` y `/incidents` telemetry · `/reservations` · `/rides` · `/maintenance-orders` ·
+  `/relocation-orders` · `/history` · `/analytics`.
 
 ## identity
 
@@ -42,10 +46,10 @@ Convenciones comunes:
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| POST | `/vehicles` | MAINTENANCE | Registrar compra/incorporación → `VehiclePurchased` |
-| GET | `/vehicles` | MAINTENANCE | Listar activos (`?type=`) |
-| GET | `/vehicles/{vehicle_id}` | MAINTENANCE | Detalle del activo |
-| POST | `/vehicles/{vehicle_id}/retire` | ADMIN | Baja definitiva → `VehicleRetired` |
+| POST | `/inventory/vehicles` | MAINTENANCE | Registrar compra/incorporación → `VehiclePurchased` |
+| GET | `/inventory/vehicles` | MAINTENANCE | Listar activos (`?type=`) |
+| GET | `/inventory/vehicles/{vehicle_id}` | MAINTENANCE | Detalle del activo |
+| POST | `/inventory/vehicles/{vehicle_id}/retire` | ADMIN | Baja definitiva → `VehicleRetired` |
 
 ## availability
 

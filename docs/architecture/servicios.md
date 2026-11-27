@@ -71,17 +71,17 @@ Cada flecha desde `BUS` hacia un consumidor pasa por **una cola SQS propia con D
 
 | Servicio | Responsabilidad | Responsable |
 |---|---|---|
-| **identity** | Registro de credenciales, login, emisión de JWT y roles (`USER`, `MAINTENANCE`, `ADMIN`) | Cristian |
-| **profiles** | Datos personales y preferencias. No emite tokens ni gestiona sesiones | Cristian |
-| **zones** | Zonas de operación, capacidad, restricciones de aparcamiento, coordenadas | Cristian |
+| **identity** | Registro de credenciales, login, emisión de JWT y roles (`USER`, `MAINTENANCE`, `ADMIN`) | Tomás |
+| **profiles** | Datos personales y preferencias. No emite tokens ni gestiona sesiones | Tomás |
+| **zones** | Zonas de operación, capacidad, restricciones de aparcamiento, coordenadas | Tomás |
 | **inventory** | Activos físicos (tipo, modelo, fecha de compra, estado administrativo) y **adquisiciones** | Helen |
 | **availability** | **Único dueño del estado operativo** de cada vehículo y de su zona actual. Valida todas las transiciones | Helen |
 | **telemetry** | Batería, km, usos desde la última revisión e **incidencias** reportadas | Helen |
-| **reservations** | Crear, confirmar, cancelar y expirar reservas | Cristian |
-| **rides** | Inicio y fin de viaje, duración, zonas y coste preliminar | Cristian |
+| **reservations** | Crear, confirmar, cancelar y expirar reservas | Tomás |
+| **rides** | Inicio y fin de viaje, duración, zonas y coste preliminar | Tomás |
 | **maintenance** | Órdenes de mantenimiento: retirada, recarga, reparación, revisión y reincorporación | Helen |
 | **relocation** | Órdenes de recolocación entre zonas y su ciclo de vida | Helen |
-| **history** | Histórico de reservas, viajes, incidencias y mantenimiento, construido solo a partir de eventos | Cristian |
+| **history** | Histórico de reservas, viajes, incidencias y mantenimiento, construido solo a partir de eventos | Tomás |
 | **analytics** | Consultas agregadas sobre los data marts; alimenta el dashboard | Helen |
 
 ### Fusiones justificadas (permitidas por la sección 4.1 del enunciado)
