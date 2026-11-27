@@ -6,7 +6,7 @@ Contrato detallado de cada servicio: OpenAPI generado por FastAPI en `/docs` y `
 Convenciones comunes:
 
 - Autenticación con `Authorization: Bearer <JWT>` emitido por `identity`. Columna **Rol**: rol mínimo.
-  `self` = el propio usuario (o `ADMIN`). `internal` = solo otros servicios o Lambdas.
+  `self` = el propio usuario (o `ADMIN`). `SERVICE` = solo otros servicios o Lambdas (token de rol SERVICE, ver `service_token()`).
 - Cabecera `X-Correlation-ID` opcional en la petición; siempre presente en la respuesta.
 - Errores con formato `{"detail": "..."}`. Códigos: `400/422` validación, `401` sin token, `403` rol
   insuficiente, `404` no existe, `409` conflicto de estado, `503` dependencia no disponible.
@@ -55,15 +55,47 @@ Convenciones comunes:
 | GET | `/availability/summary` | MAINTENANCE | Conteo por estado y zona |
 | GET | `/vehicles/{vehicle_id}/status` | USER | Estado y zona actual |
 | GET | `/vehicles?status=` | MAINTENANCE | Vehículos por estado (p. ej. `LOW_BATTERY`) |
-| POST | `/vehicles/{vehicle_id}/hold` | internal | `AVAILABLE → RESERVED` (body: `reservation_id`, `user_id`). 200 / **409 si no disponible** |
-| POST | `/vehicles/{vehicle_id}/start-use` | internal | `→ IN_USE` (body: `ride_id`, `user_id`, `reservation_id?`). 200 / 409 |
-| POST | `/vehicles/{vehicle_id}/transition` | internal | Transiciones de mantenimiento y recolocación (body: `to`, `reason`, `related_id`, `zone_id?`). 200 / 409 |
+| POST | `/vehicles/{vehicle_id}/hold` | SERVICE | `AVAILABLE → RESERVED` |
+| POST | `/vehicles/{vehicle_id}/start-use` | SERVICE | `AVAILABLE → IN_USE` o `RESERVED → IN_USE` |
+| POST | `/vehicles/{vehicle_id}/transition` | SERVICE | Transiciones de mantenimiento y recolocación (body: `to`, `reason`, `related_id`, `zone_id?`). 200 / 409 |
+
+### Contrato de `hold` y `start-use` (lo consumen reservations y rides)
+
+Implementado en el lado cliente por `libs/common/urbanmove_common/clients.py` (`AvailabilityClient`).
+
+```http
+POST /vehicles/bike-042/hold
+Authorization: Bearer <token rol SERVICE>
+X-Correlation-ID: <id>
+
+{"reservation_id": "uuid", "user_id": "uuid"}
+```
+
+```http
+POST /vehicles/bike-042/start-use
+
+{"ride_id": "uuid", "user_id": "uuid", "reservation_id": "uuid | null"}
+```
+
+| Respuesta | Cuándo | Body |
+|---|---|---|
+| **200** | Transición aplicada (o ya aplicada con el mismo `reservation_id`/`ride_id`: **idempotente**) | `{"vehicle_id", "vehicle_type", "zone_id", "status"}` |
+| **404** | El vehículo no existe | `{"detail": "..."}` |
+| **409** | Estado incompatible (p. ej. ya `RESERVED` por otra reserva, `LOW_BATTERY`, o `reservation_id` no coincide) | `{"detail": {"message", "status", "zone_id", "vehicle_type"}}` |
+
+Reglas de `start-use`:
+- Sin `reservation_id`: solo desde `AVAILABLE`.
+- Con `reservation_id`: desde `RESERVED` si coincide la reserva **y** el `user_id`; también desde
+  `AVAILABLE` (la reserva pudo expirar justo antes y el vehículo seguir libre).
+
+Ambas operaciones deben implementarse con **una única escritura condicional** en DynamoDB
+(ADR-0001) para que dos peticiones concurrentes nunca reciban 200 sobre el mismo vehículo.
 
 ## telemetry
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| POST | `/telemetry/{vehicle_id}` | internal | Lectura simulada (batería, posición) → `TelemetryReported` |
+| POST | `/telemetry/{vehicle_id}` | SERVICE | Lectura simulada (batería, posición) → `TelemetryReported` |
 | GET | `/telemetry/{vehicle_id}` | MAINTENANCE | Última lectura |
 | GET | `/telemetry/alerts` | MAINTENANCE | Batería baja, uso excesivo o incidencias abiertas |
 | POST | `/incidents` | USER | Reportar incidencia → `IncidentReported` |
@@ -78,7 +110,7 @@ Convenciones comunes:
 | GET | `/reservations?user_id=&status=` | self | Reservas del usuario |
 | POST | `/reservations/{id}/confirm` | self | `PENDING → CONFIRMED` |
 | POST | `/reservations/{id}/cancel` | self | `→ CANCELLED` |
-| POST | `/reservations/{id}/expire` | internal | `→ EXPIRED` si `expires_at <= ahora` (idempotente) |
+| POST | `/reservations/{id}/expire` | SERVICE | `→ EXPIRED` si `expires_at <= ahora` (idempotente) |
 
 ## rides
 

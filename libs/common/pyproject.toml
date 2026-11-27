@@ -1,11 +1,13 @@
 [project]
 name = "urbanmove-common"
-version = "0.1.0"
-description = "Utilidades compartidas: envelope de eventos, logging estructurado y correlation id"
+version = "0.2.0"
+description = "Utilidades compartidas: eventos, logging, correlation id, auth, cliente HTTP y consumidor SQS"
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.38",
     "fastapi>=0.115",
+    "httpx>=0.28",
+    "pyjwt>=2.10",
 ]
 
 [build-system]

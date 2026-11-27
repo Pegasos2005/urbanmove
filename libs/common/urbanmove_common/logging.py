@@ -37,4 +37,7 @@ def configure_logging(service: str, level: str = "INFO") -> logging.Logger:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
+    # Las librerías de AWS son muy verbosas en INFO.
+    for noisy in ("botocore", "boto3", "urllib3"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     return logging.getLogger(service)

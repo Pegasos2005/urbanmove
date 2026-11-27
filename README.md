@@ -35,16 +35,26 @@ microservicios. El script `infra/localstack/init/ready.d/01-bootstrap.sh` crea
 automáticamente el bucket del Data Lake, el bus `urbanmove-bus`, las tablas DynamoDB
 y los datos semilla.
 
-| Servicio | URL                         | Documentación API              |
-|----------|-----------------------------|--------------------------------|
-| zones    | http://localhost:8001       | http://localhost:8001/docs     |
-| LocalStack | http://localhost:4566     | —                              |
+| Servicio | URL | Documentación API |
+|---|---|---|
+| zones | http://localhost:8001 | http://localhost:8001/docs |
+| identity | http://localhost:8002 | http://localhost:8002/docs |
+| profiles | http://localhost:8003 | http://localhost:8003/docs |
+| reservations | http://localhost:8004 | http://localhost:8004/docs |
+| rides | http://localhost:8005 | http://localhost:8005/docs |
+| history | http://localhost:8006 | http://localhost:8006/docs |
+| LocalStack | http://localhost:4566 | — |
 
-Comprobación rápida:
+Usuario administrador local: `admin@urbanmove.es` / `admin12345` (configurable con `ADMIN_PASSWORD`).
+
+Prueba rápida del flujo de eventos (registro → `UserRegistered` → perfil e historial):
 
 ```bash
-curl localhost:8001/ready
-curl localhost:8001/zones
+curl -X POST localhost:8002/auth/register -H 'Content-Type: application/json' \
+  -d '{"email":"ana@urbanmove.es","name":"Ana","password":"secreto123"}'
+TOKEN=$(curl -s -X POST localhost:8002/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"ana@urbanmove.es","password":"secreto123"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+curl localhost:8003/profiles/<user_id> -H "Authorization: Bearer $TOKEN"
 ```
 
 Parar y borrar el entorno: `docker compose down`.
@@ -71,7 +81,10 @@ AWS_DEFAULT_REGION=us-east-1 uv run --package zones uvicorn zones.main:app --rel
 - **Eventos** con envelope común (`libs/common/urbanmove_common/events.py`):
   `event_id`, `event_type`, `schema_version`, `timestamp`, `source`, `correlation_id`, `data`.
 - **Correlation id** en la cabecera `X-Correlation-ID`; se propaga a logs y eventos.
-- **Health checks**: `/health` (liveness) y `/ready` (readiness, comprueba dependencias).
+- **Health checks**: `/health` (liveness, incluye estado del consumidor de eventos) y `/ready` (readiness).
+- **Consumidores de eventos**: los servicios que consumen eventos lo hacen desde su propia cola SQS
+  en un hilo del mismo contenedor (`ENABLE_CONSUMER`), con reintentos y DLQ.
+- **Autenticación**: JWT emitido por `identity`; llamadas internas con token de rol `SERVICE`.
 - **Logs** en JSON por stdout, consultables con CloudWatch Logs Insights.
 
 ## CI

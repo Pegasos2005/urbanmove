@@ -1,5 +1,25 @@
 # Entorno local de UrbanMove: LocalStack (AWS emulado) + microservicios.
 #   docker compose up --build
+x-aws-env: &aws-env
+  AWS_ENDPOINT_URL: http://localstack:4566
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  EVENT_BUS_NAME: urbanmove-bus
+  # Solo para desarrollo local. En AWS se lee de SSM Parameter Store.
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-urbanmove-solo-para-local-0123456789}
+  AVAILABILITY_URL: http://availability:8000
+  ZONES_URL: http://zones:8000
+
+x-service: &service
+  build:
+    context: .
+    dockerfile: services/Dockerfile
+  depends_on:
+    localstack:
+      condition: service_healthy
+  restart: unless-stopped
+
 services:
   localstack:
     # 4.14.0 es la última versión 4.x; las versiones 2026.x requieren
@@ -20,22 +40,58 @@ services:
       test: ["CMD-SHELL", "curl -sf localhost:4566/_localstack/init/ready | grep -q '\"completed\": true'"]
       interval: 5s
       timeout: 3s
-      retries: 30
+      retries: 40
 
   zones:
-    build:
-      context: .
-      dockerfile: services/zones/Dockerfile
-    ports:
-      - "8001:8000"
-    environment: &aws-local
-      AWS_ENDPOINT_URL: http://localstack:4566
-      AWS_DEFAULT_REGION: us-east-1
-      AWS_ACCESS_KEY_ID: test
-      AWS_SECRET_ACCESS_KEY: test
-      EVENT_BUS_NAME: urbanmove-bus
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: zones } }
+    ports: ["8001:8000"]
+    environment:
+      <<: *aws-env
       ZONES_TABLE: urbanmove-zones
-    depends_on:
-      localstack:
-        condition: service_healthy
-    restart: unless-stopped
+
+  identity:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: identity } }
+    ports: ["8002:8000"]
+    environment:
+      <<: *aws-env
+      IDENTITY_TABLE: urbanmove-identity
+      BOOTSTRAP_ADMIN_EMAIL: admin@urbanmove.es
+      BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+
+  profiles:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: profiles } }
+    ports: ["8003:8000"]
+    environment:
+      <<: *aws-env
+      PROFILES_TABLE: urbanmove-profiles
+      CONSUMER_QUEUE: profiles-events
+
+  reservations:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: reservations } }
+    ports: ["8004:8000"]
+    environment:
+      <<: *aws-env
+      RESERVATIONS_TABLE: urbanmove-reservations
+      CONSUMER_QUEUE: reservations-events
+      RESERVATION_TTL_SECONDS: "600"
+
+  rides:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: rides } }
+    ports: ["8005:8000"]
+    environment:
+      <<: *aws-env
+      RIDES_TABLE: urbanmove-rides
+
+  history:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: history } }
+    ports: ["8006:8000"]
+    environment:
+      <<: *aws-env
+      HISTORY_TABLE: urbanmove-history
+      CONSUMER_QUEUE: history-events

@@ -35,10 +35,12 @@ Alternativa 4.
   mantenimiento) son **llamadas síncronas** con resultado 200/409.
 - Las consecuencias (liberar tras cancelar, expirar o finalizar) llegan **por eventos** y también se
   aplican con escritura condicional, por lo que reprocesar un evento es idempotente.
-- La reserva se hace en dos pasos: `reservations` llama a `hold` y solo si devuelve 200 persiste la
-  reserva y emite `VehicleReserved`. Si falla la persistencia tras un `hold` correcto, la reserva
-  nunca se confirma y `reservation-expiry` no la encuentra; un proceso de reconciliación libera los
-  `RESERVED` cuyo `reservation_id` no existe tras el TTL.
+- La reserva se hace en tres pasos: (1) `reservations` bloquea al usuario (una reserva activa),
+  (2) llama a `hold` y (3) solo si devuelve 200 persiste la reserva y emite `VehicleReserved`.
+  Si falla la persistencia tras un `hold` correcto, se **compensa** publicando
+  `ReservationCancelled` (`reason=COMPENSATION`), que libera el vehículo de forma asíncrona.
+- `hold` y `start-use` son idempotentes respecto a `reservation_id`/`ride_id`, por lo que el
+  cliente puede reintentarlos con seguridad tras un timeout.
 
 ## Consecuencias
 

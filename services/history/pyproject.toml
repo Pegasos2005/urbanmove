@@ -1,0 +1,22 @@
+[project]
+name = "history"
+version = "0.1.0"
+description = "Microservicio Historial: histórico de eventos por usuario, vehículo y flujo"
+requires-python = ">=3.12"
+dependencies = [
+    "urbanmove-common",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "boto3>=1.38",
+    "pydantic>=2.10",
+]
+
+[tool.uv.sources]
+urbanmove-common = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["history"]
