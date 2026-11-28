@@ -105,3 +105,20 @@ services:
       <<: *aws-env
       HISTORY_TABLE: urbanmove-history
       CONSUMER_QUEUE: history-events
+
+  inventory:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: inventory } }
+    ports: ["8007:8000"]
+    environment:
+      <<: *aws-env
+      INVENTORY_TABLE: urbanmove-inventory
+
+  availability:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: availability } }
+    ports: ["8008:8000"]
+    environment:
+      <<: *aws-env
+      AVAILABILITY_TABLE: urbanmove-availability
+      CONSUMER_QUEUE: availability-events

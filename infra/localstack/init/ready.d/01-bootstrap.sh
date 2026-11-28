@@ -56,6 +56,8 @@ table urbanmove-profiles     user_id
 table urbanmove-reservations reservation_id "" user-index        user_id        created_at
 table urbanmove-rides        ride_id        "" user-index        user_id        started_at
 table urbanmove-history      entity_key     sk correlation-index correlation_id sk
+table urbanmove-inventory    vehicle_id
+table urbanmove-availability vehicle_id     "" zone-index        zone_id        status
 
 # ----------------------------------------------------------------------------- Consumidores
 # consumer <cola> <patrón-json> [delay_segundos]

@@ -43,6 +43,8 @@ y los datos semilla.
 | reservations | http://localhost:8004 | http://localhost:8004/docs |
 | rides | http://localhost:8005 | http://localhost:8005/docs |
 | history | http://localhost:8006 | http://localhost:8006/docs |
+| inventory | http://localhost:8007 | http://localhost:8007/docs |
+| availability | http://localhost:8008 | http://localhost:8008/docs |
 | LocalStack | http://localhost:4566 | — |
 
 Usuario administrador local: `admin@urbanmove.es` / `admin12345` (configurable con `ADMIN_PASSWORD`).

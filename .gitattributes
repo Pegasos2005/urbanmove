@@ -1,0 +1,3 @@
+# Los scripts se ejecutan dentro de contenedores Linux (LocalStack, Lambdas): siempre LF,
+# aunque se clone en Windows con core.autocrlf=true.
+*.sh text eol=lf
