@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 package = false
 
 [tool.uv.workspace]
-members = ["libs/*", "services/*"]
+members = ["libs/*", "services/*", "lambdas/*"]
 
 [dependency-groups]
 dev = [
@@ -24,15 +24,22 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+# La longitud la gestiona `ruff format`; las cadenas largas (docstrings, mensajes) se permiten.
+ignore = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]
 # Patrón estándar de inyección de dependencias de FastAPI.
-extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Header",
+    "urbanmove_common.auth.require_roles",
+]
 
 [tool.ruff.lint.isort]
-known-first-party = ["urbanmove_common", "zones"]
+known-first-party = ["urbanmove_common", "zones", "identity", "profiles", "reservations", "rides", "history", "reservation_expiry", "datalake_ingest"]
 
 [tool.pytest.ini_options]
 # importlib evita colisiones entre paquetes "tests" de distintos servicios.
 addopts = "--import-mode=importlib -q"
-testpaths = ["libs", "services"]
+testpaths = ["libs", "services", "lambdas"]

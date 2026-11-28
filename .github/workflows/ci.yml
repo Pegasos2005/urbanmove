@@ -41,19 +41,33 @@ jobs:
       fail-fast: false
       matrix:
         # Añadir aquí cada nuevo microservicio con Dockerfile.
-        service: [zones]
+        service: [zones, identity, profiles, reservations, rides, history]
     steps:
       - uses: actions/checkout@v4
       - name: Build image
         run: |
-          docker build -f services/${{ matrix.service }}/Dockerfile \
+          docker build -f services/Dockerfile --build-arg SERVICE=${{ matrix.service }} \
             -t urbanmove/${{ matrix.service }}:${{ github.sha }} .
       - name: Smoke test
         run: |
-          docker run -d --name svc -p 8000:8000 urbanmove/${{ matrix.service }}:${{ github.sha }}
+          docker run -d --name svc -p 8000:8000 -e ENABLE_CONSUMER=false -e JWT_SECRET=ci-secret-0123456789abcdef0123456789 urbanmove/${{ matrix.service }}:${{ github.sha }}
           for i in $(seq 1 20); do
             curl -sf localhost:8000/health && exit 0
             sleep 1
           done
           docker logs svc
           exit 1
+
+  lambdas:
+    name: Package Lambdas
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Package
+        run: ./scripts/package_lambda.sh --all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambdas
+          path: build/lambdas/*.zip

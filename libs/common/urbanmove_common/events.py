@@ -15,7 +15,7 @@ from typing import Any
 import boto3
 from botocore.config import Config
 
-from urbanmove_common.correlation import get_correlation_id
+from urbanmove_common.context import get_correlation_id
 
 logger = logging.getLogger(__name__)
 

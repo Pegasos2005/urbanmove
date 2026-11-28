@@ -5,7 +5,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 
-from urbanmove_common.correlation import _correlation_id
+from urbanmove_common.context import correlation_id_var
 
 
 class JsonFormatter(logging.Formatter):
@@ -20,7 +20,7 @@ class JsonFormatter(logging.Formatter):
             "service": self.service,
             "logger": record.name,
             "message": record.getMessage(),
-            "correlation_id": _correlation_id.get(),
+            "correlation_id": correlation_id_var.get(),
         }
         extra = getattr(record, "extra_fields", None)
         if extra:
@@ -37,4 +37,7 @@ def configure_logging(service: str, level: str = "INFO") -> logging.Logger:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
+    # Las librerías de AWS son muy verbosas en INFO.
+    for noisy in ("botocore", "boto3", "urllib3"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     return logging.getLogger(service)
