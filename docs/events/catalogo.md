@@ -40,7 +40,7 @@ Todos los eventos los consume también **`datalake-ingest`** (regla que captura 
 |---|---|---|---|
 | `VehiclePurchased` | inventory | availability, telemetry, history | `vehicle_id`, `type`, `model`, `purchase_date`, `price_eur`, `initial_zone_id` |
 | `VehicleRetired` | inventory | availability, history | `vehicle_id`, `reason` |
-| `VehicleStatusChanged` | availability | history | `vehicle_id`, `type`, `from_status`, `to_status`, `reason`, `zone_id`, `related_id` |
+| `VehicleStatusChanged` | availability | history | `vehicle_id`, `type`, `from_status` (`null` en el alta, T1), `to_status`, `reason`, `zone_id`, `related_id` |
 
 ### Reservas
 

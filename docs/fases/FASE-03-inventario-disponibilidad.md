@@ -77,13 +77,13 @@ Seguir la sección "Integración local" de `docs/fases/README.md` (bootstrap: ta
 
 ## Criterios de aceptación
 
-- [ ] Tests de `availability`: todas las transiciones válidas de T1–T15 y al menos 5 inválidas (409).
-- [ ] Test de **concurrencia**: dos `hold` simultáneos (hilos) sobre el mismo vehículo → exactamente un 200.
-- [ ] `hold`/`start-use` repetidos con el mismo id devuelven 200 (idempotencia).
-- [ ] Eventos duplicados en el consumidor no cambian el resultado.
-- [ ] Con `docker compose up`, ejecutar `scripts/seed_fleet.py` y después, con un usuario normal:
+- [x] Tests de `availability`: todas las transiciones válidas de T1–T15 y al menos 5 inválidas (409).
+- [x] Test de **concurrencia**: dos `hold` simultáneos (hilos) sobre el mismo vehículo → exactamente un 200.
+- [x] `hold`/`start-use` repetidos con el mismo id devuelven 200 (idempotencia).
+- [x] Eventos duplicados en el consumidor no cambian el resultado.
+- [x] Con `docker compose up`, ejecutar `scripts/seed_fleet.py` y después, con un usuario normal:
       `GET /availability?zone_id=triana` → reservar (`POST :8004/reservations`) → iniciar viaje
       (`POST :8005/rides`) → finalizar en `vegueta` → `GET /vehicles/{id}/status` muestra
       `AVAILABLE` en `vegueta`.
-- [ ] Tras cancelar una reserva, el vehículo vuelve a `AVAILABLE` (vía evento, en pocos segundos).
-- [ ] `uv run pytest` completo en verde, lint limpio, CI en verde.
+- [x] Tras cancelar una reserva, el vehículo vuelve a `AVAILABLE` (vía evento, en pocos segundos).
+- [x] `uv run pytest` completo en verde, lint limpio, CI en verde.

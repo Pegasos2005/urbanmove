@@ -59,6 +59,23 @@ TOKEN=$(curl -s -X POST localhost:8002/auth/login -H 'Content-Type: application/
 curl localhost:8003/profiles/<user_id> -H "Authorization: Bearer $TOKEN"
 ```
 
+### Flota de prueba
+
+Con el entorno levantado, `scripts/seed_fleet.py` registra 40 vehículos (20 bicis y 20 patinetes,
+`bike-001`…, `scooter-001`…) repartidos en las 4 zonas, usando el admin local. Es idempotente:
+si los vehículos ya existen no se duplican. `inventory` publica `VehiclePurchased` y
+`availability` los deja `AVAILABLE` en su zona en un par de segundos.
+
+```bash
+uv run python scripts/seed_fleet.py                      # opciones: --bikes N --scooters N
+curl "localhost:8008/availability?zone_id=triana" -H "Authorization: Bearer $TOKEN"
+```
+
+Flujo completo: `GET :8008/availability?zone_id=triana` → `POST :8004/reservations`
+(`{"vehicle_id"}`) → `POST :8005/rides` (`{"vehicle_id", "reservation_id"}`) →
+`POST :8005/rides/{id}/finish` (`{"destination_zone_id": "vegueta"}`) →
+`GET :8008/vehicles/{id}/status` muestra `AVAILABLE` en `vegueta`.
+
 Parar y borrar el entorno: `docker compose down`.
 
 ## Lambdas

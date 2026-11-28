@@ -49,7 +49,7 @@ Convenciones comunes:
 | POST | `/inventory/vehicles` | MAINTENANCE | Registrar compra/incorporación → `VehiclePurchased` |
 | GET | `/inventory/vehicles` | MAINTENANCE | Listar activos (`?type=`) |
 | GET | `/inventory/vehicles/{vehicle_id}` | MAINTENANCE | Detalle del activo |
-| POST | `/inventory/vehicles/{vehicle_id}/retire` | ADMIN | Baja definitiva → `VehicleRetired` |
+| POST | `/inventory/vehicles/{vehicle_id}/retire` | ADMIN | Baja definitiva (body opcional `reason`) → `VehicleRetired`. 409 si ya estaba retirado |
 
 ## availability
 
@@ -61,7 +61,7 @@ Convenciones comunes:
 | GET | `/vehicles?status=` | MAINTENANCE | Vehículos por estado (p. ej. `LOW_BATTERY`) |
 | POST | `/vehicles/{vehicle_id}/hold` | SERVICE | `AVAILABLE → RESERVED` |
 | POST | `/vehicles/{vehicle_id}/start-use` | SERVICE | `AVAILABLE → IN_USE` o `RESERVED → IN_USE` |
-| POST | `/vehicles/{vehicle_id}/transition` | SERVICE | Transiciones de mantenimiento y recolocación (body: `to`, `reason`, `related_id`, `zone_id?`). 200 / 409 |
+| POST | `/vehicles/{vehicle_id}/transition` | SERVICE | Transiciones de mantenimiento y recolocación (body: `to`, `reason`, `related_id`, `zone_id?`). 200 / 409 / 422 si la combinación `to`+`reason` no es una de T9–T14 o falta `zone_id` al volver a `AVAILABLE`. Idempotente por `related_id` |
 
 ### Contrato de `hold` y `start-use` (lo consumen reservations y rides)
 
@@ -85,7 +85,7 @@ POST /vehicles/bike-042/start-use
 |---|---|---|
 | **200** | Transición aplicada (o ya aplicada con el mismo `reservation_id`/`ride_id`: **idempotente**) | `{"vehicle_id", "vehicle_type", "zone_id", "status"}` |
 | **404** | El vehículo no existe | `{"detail": "..."}` |
-| **409** | Estado incompatible (p. ej. ya `RESERVED` por otra reserva, `LOW_BATTERY`, o `reservation_id` no coincide) | `{"detail": {"message", "status", "zone_id", "vehicle_type"}}` |
+| **409** | Estado incompatible (p. ej. ya `RESERVED` por otra reserva, `LOW_BATTERY`, o `reservation_id` no coincide) | `{"detail": {"message", "status", "zone_id", "vehicle_type"}}`; `message` es `VEHICLE_NOT_AVAILABLE` o `RESERVATION_MISMATCH` |
 
 Reglas de `start-use`:
 - Sin `reservation_id`: solo desde `AVAILABLE`.
