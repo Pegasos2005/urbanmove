@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 package = false
 
 [tool.uv.workspace]
-members = ["libs/*", "services/*", "lambdas/*"]
+members = ["libs/*", "services/*", "lambdas/*", "apps/*"]
 
 [dependency-groups]
 dev = [
@@ -37,9 +37,9 @@ extend-immutable-calls = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["urbanmove_common", "zones", "identity", "profiles", "reservations", "rides", "history", "inventory", "availability", "reservation_expiry", "datalake_ingest"]
+known-first-party = ["urbanmove_common", "zones", "identity", "profiles", "reservations", "rides", "history", "inventory", "availability", "reservation_expiry", "datalake_ingest", "users_app"]
 
 [tool.pytest.ini_options]
 # importlib evita colisiones entre paquetes "tests" de distintos servicios.
 addopts = "--import-mode=importlib -q"
-testpaths = ["libs", "services", "lambdas"]
+testpaths = ["libs", "services", "lambdas", "apps"]
