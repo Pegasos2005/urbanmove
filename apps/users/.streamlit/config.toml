@@ -1,0 +1,17 @@
+# Estética de terminal: tema oscuro y fuente monoespaciada.
+[theme]
+base = "dark"
+font = "monospace"
+primaryColor = "#3ddc84"
+backgroundColor = "#1e1f22"
+secondaryBackgroundColor = "#2b2d31"
+textColor = "#d7dae0"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
