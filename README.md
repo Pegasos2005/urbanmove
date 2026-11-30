@@ -45,6 +45,7 @@ y los datos semilla.
 | history | http://localhost:8006 | http://localhost:8006/docs |
 | inventory | http://localhost:8007 | http://localhost:8007/docs |
 | availability | http://localhost:8008 | http://localhost:8008/docs |
+| app-users | http://localhost:8501 | — |
 | LocalStack | http://localhost:4566 | — |
 
 Usuario administrador local: `admin@urbanmove.es` / `admin12345` (configurable con `ADMIN_PASSWORD`).
@@ -77,6 +78,21 @@ Flujo completo: `GET :8008/availability?zone_id=triana` → `POST :8004/reservat
 `GET :8008/vehicles/{id}/status` muestra `AVAILABLE` en `vegueta`.
 
 Parar y borrar el entorno: `docker compose down`.
+
+## App de usuarios
+
+App web en Streamlit (estilo terminal) en **http://localhost:8501**, incluida en `docker compose up`.
+Cubre el flujo completo del usuario: registro/login, vehículos disponibles por zona con mapa,
+reserva con cuenta atrás, confirmar/cancelar, iniciar y finalizar viaje (duración y coste) e
+historial de reservas, viajes y eventos. Cada acción muestra su `correlation_id`.
+
+```bash
+uv run python scripts/seed_fleet.py           # necesita vehículos para reservar
+URBANMOVE_E2E=1 uv run pytest apps/users      # flujo completo pulsando la app contra los servicios
+uv run streamlit run apps/users/users_app/app.py   # ejecutarla fuera de Docker (URLs localhost)
+```
+
+Capturas en `docs/evidencias/app-usuarios/`.
 
 ## Lambdas
 
@@ -141,6 +157,8 @@ build + smoke test de la imagen Docker de cada servicio.
 
 - **SELinux (Fedora/RHEL):** los volúmenes del compose usan la opción `:z` y LocalStack usa
   `security_opt: label=disable` para poder lanzar Lambdas a través de `docker.sock`.
+- **Puerto de LocalStack ocupado** (otro proyecto): `LOCALSTACK_PORT=4567 docker compose up -d` y
+  `LOCALSTACK_URL=http://localhost:4567 ./scripts/deploy_lambdas_local.sh`.
 - **LocalStack:** se usa `4.14.0` porque las versiones `2026.x` requieren
   `LOCALSTACK_AUTH_TOKEN` (ver `.env.example`).
 - **Credenciales:** nunca se versionan. AWS Academy se configura en `~/.aws/credentials`.

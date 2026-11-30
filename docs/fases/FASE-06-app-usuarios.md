@@ -1,4 +1,4 @@
-# Fase 06 — App web de usuarios
+# Fase 06 — App web de usuarios ✅
 
 | | |
 |---|---|
@@ -6,6 +6,7 @@
 | **Fechas** | 30 nov – 1 dic |
 | **Rama** | `fase-06-app-usuarios` |
 | **Depende de** | Fases 02 y 03 |
+| **Estado** | Completada el 30 nov |
 
 ## Objetivo
 
@@ -46,9 +47,21 @@ mensajes claros; sin diseño elaborado.
 
 ## Criterios de aceptación
 
-- [ ] Con `docker compose up` y `scripts/seed_fleet.py`, el flujo completo de 11.1 se hace solo
+- [x] Con `docker compose up` y `scripts/seed_fleet.py`, el flujo completo de 11.1 se hace solo
       desde la web: registro → ver disponibles en Triana → reservar → iniciar → finalizar en
       Vegueta → ver historial.
-- [ ] Mensajes claros cuando un servicio no está disponible (parar `history` y abrir Historial).
-- [ ] Capturas de cada pantalla en `docs/evidencias/app-usuarios/` (para el informe).
-- [ ] Lint, tests y CI en verde.
+- [x] Mensajes claros cuando un servicio no está disponible (parar `history` y abrir Historial).
+- [x] Capturas de cada pantalla en `docs/evidencias/app-usuarios/` (para el informe).
+- [x] Lint y tests en verde (local).
+- [ ] CI en verde (pendiente del push).
+
+## Resultado
+
+- `apps/users/`: `users_app/api.py` (cliente HTTP, sin dependencias de `libs/common`: la app solo usa
+  las APIs públicas) y `users_app/app.py` (Streamlit, tema de terminal en `.streamlit/config.toml`).
+- Tests: 9 del cliente (`httpx.MockTransport`), 1 de humo de la interfaz y 1 extremo a extremo con
+  `streamlit.testing.AppTest` que pulsa los botones de la app contra los servicios reales
+  (`URBANMOVE_E2E=1`): registro → reservar en Triana → confirmar → iniciar → finalizar en Vegueta →
+  el vehículo vuelve a `AVAILABLE` en Vegueta.
+- Con `history` parado, la app muestra `✗ [history] 503 · El servicio no responde` sin romperse.
+- Capturas tomadas con Chromium real (Playwright) en `docs/evidencias/app-usuarios/`.
