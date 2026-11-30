@@ -58,6 +58,29 @@ jobs:
           docker logs svc
           exit 1
 
+  build-apps:
+    name: Build app ${{ matrix.app }}
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Añadir aquí cada nueva app web (apps/<nombre>/Dockerfile).
+        app: [users]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f apps/${{ matrix.app }}/Dockerfile -t urbanmove/app-${{ matrix.app }}:${{ github.sha }} .
+      - name: Smoke test
+        run: |
+          docker run -d --name app -p 8501:8501 urbanmove/app-${{ matrix.app }}:${{ github.sha }}
+          for i in $(seq 1 30); do
+            curl -sf localhost:8501/_stcore/health && exit 0
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
   lambdas:
     name: Package Lambdas
     needs: [lint, test]

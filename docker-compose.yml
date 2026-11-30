@@ -29,7 +29,8 @@ services:
     # LOCALSTACK_AUTH_TOKEN. Se puede cambiar con LOCALSTACK_IMAGE.
     image: ${LOCALSTACK_IMAGE:-localstack/localstack:4.14.0}
     ports:
-      - "4566:4566"
+      # Puerto en el host configurable por si otro proyecto ya usa el 4566.
+      - "${LOCALSTACK_PORT:-4566}:4566"
     environment:
       SERVICES: s3,dynamodb,events,sqs,sns,lambda,logs,cloudwatch
       AWS_DEFAULT_REGION: us-east-1
@@ -122,3 +123,16 @@ services:
       <<: *aws-env
       AVAILABILITY_TABLE: urbanmove-availability
       CONSUMER_QUEUE: availability-events
+
+  app-users:
+    build: { context: ., dockerfile: apps/users/Dockerfile }
+    ports: ["8501:8501"]
+    environment:
+      IDENTITY_URL: http://identity:8000
+      PROFILES_URL: http://profiles:8000
+      ZONES_URL: http://zones:8000
+      AVAILABILITY_URL: http://availability:8000
+      RESERVATIONS_URL: http://reservations:8000
+      RIDES_URL: http://rides:8000
+      HISTORY_URL: http://history:8000
+    restart: unless-stopped
