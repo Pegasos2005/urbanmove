@@ -45,6 +45,8 @@ y los datos semilla.
 | history | http://localhost:8006 | http://localhost:8006/docs |
 | inventory | http://localhost:8007 | http://localhost:8007/docs |
 | availability | http://localhost:8008 | http://localhost:8008/docs |
+| telemetry | http://localhost:8009 | http://localhost:8009/docs |
+| maintenance | http://localhost:8010 | http://localhost:8010/docs |
 | app-users | http://localhost:8501 | — |
 | LocalStack | http://localhost:4566 | — |
 
@@ -76,6 +78,24 @@ Flujo completo: `GET :8008/availability?zone_id=triana` → `POST :8004/reservat
 (`{"vehicle_id"}`) → `POST :8005/rides` (`{"vehicle_id", "reservation_id"}`) →
 `POST :8005/rides/{id}/finish` (`{"destination_zone_id": "vegueta"}`) →
 `GET :8008/vehicles/{id}/status` muestra `AVAILABLE` en `vegueta`.
+
+### Telemetría y mantenimiento
+
+`telemetry` mantiene batería, km y usos de cada vehículo a partir de los eventos (un viaje de
+10 min gasta un 5 % en bici y un 10 % en patinete). `scripts/simulate_telemetry.py` baja la
+batería de N vehículos aleatorios para la demo, y `GET :8009/telemetry/alerts` los muestra:
+
+```bash
+uv run python scripts/simulate_telemetry.py -n 3          # o --vehicle bike-001 --battery 8
+curl localhost:8009/telemetry/alerts -H "Authorization: Bearer $ADMIN"
+```
+
+Flujo de mantenimiento (token MAINTENANCE o ADMIN), todo en `:8010/maintenance-orders`:
+`POST /` (`{"vehicle_id": "bike-001", "reasons": ["BATTERY_LOW"]}`) → `POST /{id}/withdraw`
+(vehículo `WITHDRAWN`) → `POST /{id}/tasks` (`{"type": "CHARGE"}`, vehículo `CHARGING`) →
+`POST /{id}/tasks/{task_id}/complete` (`READY_FOR_SERVICE`) → `POST /{id}/return-to-service`
+(`{"zone_id": "triana"}`, vehículo `AVAILABLE`). Después `GET :8009/telemetry/bike-001` muestra
+la batería al 100 % y `GET :8006/history/vehicles/bike-001` todo el ciclo.
 
 Parar y borrar el entorno: `docker compose down`.
 

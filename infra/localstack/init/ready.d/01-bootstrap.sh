@@ -58,6 +58,13 @@ table urbanmove-rides        ride_id        "" user-index        user_id        
 table urbanmove-history      entity_key     sk correlation-index correlation_id sk
 table urbanmove-inventory    vehicle_id
 table urbanmove-availability vehicle_id     "" zone-index        zone_id        status
+table urbanmove-telemetry    vehicle_id
+table urbanmove-incidents    incident_id    "" vehicle-index     vehicle_id     created_at
+table urbanmove-telemetry-processed event_id
+table urbanmove-maintenance  order_id       "" vehicle-index     vehicle_id     created_at
+
+# Las marcas de eventos procesados caducan solas (ProcessedEvents.TTL_SECONDS).
+awslocal dynamodb update-time-to-live --table-name urbanmove-telemetry-processed   --time-to-live-specification Enabled=true,AttributeName=expires_at >/dev/null 2>&1 || true
 
 # ----------------------------------------------------------------------------- Consumidores
 # consumer <cola> <patrón-json> [delay_segundos]

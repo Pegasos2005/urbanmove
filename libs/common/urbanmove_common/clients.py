@@ -45,6 +45,7 @@ class AvailabilityClient:
 
     POST /vehicles/{id}/hold        body {reservation_id, user_id}
     POST /vehicles/{id}/start-use   body {ride_id, user_id, reservation_id?}
+    POST /vehicles/{id}/transition  body {to, reason, related_id, zone_id?}
       200 -> {vehicle_id, vehicle_type, zone_id, status}
       404 -> vehículo desconocido
       409 -> {"detail": {"message", "status", "zone_id", "vehicle_type"}}
@@ -73,6 +74,21 @@ class AvailabilityClient:
         if reservation_id:
             body["reservation_id"] = reservation_id
         response = self.client.post(f"/vehicles/{vehicle_id}/start-use", json=body)
+        return self._parse(vehicle_id, response)
+
+    def transition(
+        self,
+        vehicle_id: str,
+        to: str,
+        reason: str,
+        related_id: str,
+        zone_id: str | None = None,
+    ) -> VehicleSnapshot:
+        """Transiciones de mantenimiento/recolocación (T9–T14). Idempotente por `related_id`."""
+        body: dict[str, Any] = {"to": to, "reason": reason, "related_id": related_id}
+        if zone_id:
+            body["zone_id"] = zone_id
+        response = self.client.post(f"/vehicles/{vehicle_id}/transition", json=body)
         return self._parse(vehicle_id, response)
 
     @staticmethod

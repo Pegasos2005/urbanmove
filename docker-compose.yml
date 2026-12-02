@@ -124,6 +124,30 @@ services:
       AVAILABILITY_TABLE: urbanmove-availability
       CONSUMER_QUEUE: availability-events
 
+  telemetry:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: telemetry } }
+    ports: ["8009:8000"]
+    environment:
+      <<: *aws-env
+      TELEMETRY_TABLE: urbanmove-telemetry
+      INCIDENTS_TABLE: urbanmove-incidents
+      TELEMETRY_PROCESSED_TABLE: urbanmove-telemetry-processed
+      CONSUMER_QUEUE: telemetry-events
+      BATTERY_LOW_THRESHOLD: ${BATTERY_LOW_THRESHOLD:-20}
+      USES_BEFORE_REVISION: ${USES_BEFORE_REVISION:-50}
+      BATTERY_DRAIN_BIKE: ${BATTERY_DRAIN_BIKE:-0.5}
+      BATTERY_DRAIN_SCOOTER: ${BATTERY_DRAIN_SCOOTER:-1.0}
+
+  maintenance:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: maintenance } }
+    ports: ["8010:8000"]
+    environment:
+      <<: *aws-env
+      MAINTENANCE_TABLE: urbanmove-maintenance
+      CONSUMER_QUEUE: maintenance-events
+
   app-users:
     build: { context: ., dockerfile: apps/users/Dockerfile }
     ports: ["8501:8501"]
