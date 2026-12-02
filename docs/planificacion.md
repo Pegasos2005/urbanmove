@@ -23,7 +23,7 @@ Desarrollo del **20 de noviembre al 7 de diciembre**; del 8 al 14 de diciembre, 
 | [03](fases/FASE-03-inventario-disponibilidad.md) | Helen | 27 – 29 nov | `inventory`, `availability`, semilla de flota | 01 | ✅ |
 | [04](fases/FASE-04-lambdas-expiracion-ingesta.md) | Tomás | 27 – 29 nov | Lambdas `reservation-expiry` y `datalake-ingest` (Data Lake raw/trusted) | 02 | ✅ |
 | [05](fases/FASE-05-telemetria-mantenimiento.md) | Helen | 30 nov – 1 dic | `telemetry` (+ incidencias), `maintenance` | 03 | ✅ |
-| [06](fases/FASE-06-app-usuarios.md) | Tomás | 30 nov – 1 dic | App web de usuarios (Streamlit) | 02, 03 | |
+| [06](fases/FASE-06-app-usuarios.md) | Tomás | 30 nov – 1 dic | App web de usuarios (Streamlit) | 02, 03 | ✅ |
 | [07](fases/FASE-07-deteccion-recolocacion.md) | Helen | 2 dic | Lambda `maintenance-detector`, servicio `relocation` | 05 | |
 | [08](fases/FASE-08-terraform-computo.md) | Tomás | 2 – 4 dic | Terraform: red, ECR, ECS Fargate, ALB, tablas y colas, despliegue | 01–03 | |
 | [09](fases/FASE-09-analitica.md) | Helen | 3 – 4 dic | Lambdas `datamart-builder` y `relocation-planner`, servicio `analytics` | 04, 07 | |
@@ -41,7 +41,7 @@ gantt
   01 Base y contratos           :done, t1, 2026-11-20, 2026-11-26
   02 Servicios de usuario       :done, t2, 2026-11-26, 2026-11-27
   04 Lambdas expiración/ingesta :done, t4, 2026-11-27, 2026-11-29
-  06 App usuarios               :t6, 2026-11-30, 2026-12-01
+  06 App usuarios               :done, t6, 2026-11-30, 2026-12-01
   08 Terraform cómputo          :t8, 2026-12-02, 2026-12-04
   11 Dashboard y observabilidad :t11, 2026-12-05, 2026-12-07
   section Helen
