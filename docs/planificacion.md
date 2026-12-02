@@ -22,7 +22,7 @@ Desarrollo del **20 de noviembre al 7 de diciembre**; del 8 al 14 de diciembre, 
 | [02](fases/FASE-02-servicios-usuario.md) | Tomás | 26 – 27 nov | `identity`, `profiles`, `reservations`, `rides`, `history` | 01 | ✅ |
 | [03](fases/FASE-03-inventario-disponibilidad.md) | Helen | 27 – 29 nov | `inventory`, `availability`, semilla de flota | 01 | ✅ |
 | [04](fases/FASE-04-lambdas-expiracion-ingesta.md) | Tomás | 27 – 29 nov | Lambdas `reservation-expiry` y `datalake-ingest` (Data Lake raw/trusted) | 02 | ✅ |
-| [05](fases/FASE-05-telemetria-mantenimiento.md) | Helen | 30 nov – 1 dic | `telemetry` (+ incidencias), `maintenance` | 03 | |
+| [05](fases/FASE-05-telemetria-mantenimiento.md) | Helen | 30 nov – 1 dic | `telemetry` (+ incidencias), `maintenance` | 03 | ✅ |
 | [06](fases/FASE-06-app-usuarios.md) | Tomás | 30 nov – 1 dic | App web de usuarios (Streamlit) | 02, 03 | |
 | [07](fases/FASE-07-deteccion-recolocacion.md) | Helen | 2 dic | Lambda `maintenance-detector`, servicio `relocation` | 05 | |
 | [08](fases/FASE-08-terraform-computo.md) | Tomás | 2 – 4 dic | Terraform: red, ECR, ECS Fargate, ALB, tablas y colas, despliegue | 01–03 | |
@@ -46,7 +46,7 @@ gantt
   11 Dashboard y observabilidad :t11, 2026-12-05, 2026-12-07
   section Helen
   03 Inventario y disponibilidad :done, h3, 2026-11-27, 2026-11-29
-  05 Telemetría y mantenimiento  :h5, 2026-11-30, 2026-12-01
+  05 Telemetría y mantenimiento  :done, h5, 2026-11-30, 2026-12-01
   07 Detección y recolocación    :h7, 2026-12-02, 2026-12-02
   09 Analítica                   :h9, 2026-12-03, 2026-12-04
   10 Terraform datos/eventos     :h10, 2026-12-05, 2026-12-05

@@ -37,7 +37,7 @@ extend-immutable-calls = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["urbanmove_common", "zones", "identity", "profiles", "reservations", "rides", "history", "inventory", "availability", "reservation_expiry", "datalake_ingest"]
+known-first-party = ["urbanmove_common", "zones", "identity", "profiles", "reservations", "rides", "history", "inventory", "availability", "telemetry", "maintenance", "reservation_expiry", "datalake_ingest"]
 
 [tool.pytest.ini_options]
 # importlib evita colisiones entre paquetes "tests" de distintos servicios.

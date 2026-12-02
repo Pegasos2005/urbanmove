@@ -102,8 +102,14 @@ Ambas operaciones deben implementarse con **una única escritura condicional** e
 | POST | `/telemetry/{vehicle_id}` | SERVICE | Lectura simulada (batería, posición) → `TelemetryReported` |
 | GET | `/telemetry/{vehicle_id}` | MAINTENANCE | Última lectura |
 | GET | `/telemetry/alerts` | MAINTENANCE | Batería baja, uso excesivo o incidencias abiertas |
-| POST | `/incidents` | USER | Reportar incidencia → `IncidentReported` |
-| GET | `/incidents?vehicle_id=&status=` | MAINTENANCE | Listar incidencias |
+| POST | `/incidents` | USER, MAINTENANCE | Reportar incidencia (body: `vehicle_id`, `kind`, `description?`) → `IncidentReported`. 404 si el vehículo no tiene telemetría |
+| GET | `/incidents?vehicle_id=&status=` | MAINTENANCE | Listar incidencias (`OPEN`, `RESOLVED`) |
+
+- `POST /telemetry/{id}` solo cambia los campos enviados (`battery_pct`, `km_total`,
+  `uses_since_revision`, `location {lat, lon}`).
+- `GET /telemetry/alerts` devuelve `[{vehicle_id, reasons[], battery_pct, uses_since_revision,
+  zone_id, open_incidents[]}]` con `reasons` ⊆ `BATTERY_LOW` (< `BATTERY_LOW_THRESHOLD`), `USAGE`
+  (≥ `USES_BEFORE_REVISION`) e `INCIDENT`.
 
 ## reservations
 
@@ -138,6 +144,19 @@ Ambas operaciones deben implementarse con **una única escritura condicional** e
 | POST | `/maintenance-orders/{id}/tasks/{task_id}/complete` | MAINTENANCE | Completar tarea |
 | POST | `/maintenance-orders/{id}/return-to-service` | MAINTENANCE | Reincorporar (body: `zone_id`) → `VehicleReturnedToService` |
 | POST | `/maintenance-orders/{id}/cancel` | MAINTENANCE | Cancelar |
+
+Reglas de `maintenance` (cada paso que cambia el vehículo llama a `availability`
+`POST /vehicles/{id}/transition` con `reason=MAINTENANCE` y `related_id=order_id`):
+
+| Ruta | Orden (desde → hasta) | Vehículo | Errores |
+|---|---|---|---|
+| `POST /maintenance-orders` (body: `vehicle_id`, `reasons[]?`, `notes?`) | → `OPEN` | — | 409 `ORDER_ALREADY_OPEN` (con `order_id`) si el vehículo ya tiene una orden activa |
+| `/assign` (body opcional `assigned_to`, por defecto quien llama) | `OPEN`/`ASSIGNED` → `ASSIGNED` | — | 409 |
+| `/withdraw` | `OPEN`/`ASSIGNED` → `IN_PROGRESS` | → `WITHDRAWN` (T9) | 409 si availability lo rechaza, 404 vehículo desconocido, 503 |
+| `/tasks` (body: `type`) | `IN_PROGRESS`, sin otra tarea en curso | → `CHARGING`/`REPAIRING` (T11) | 409 |
+| `/tasks/{task_id}/complete` | tarea en curso | → `READY_FOR_SERVICE` (T12) | 404 tarea, 409 |
+| `/return-to-service` (body: `zone_id`) | `IN_PROGRESS` → `COMPLETED` | → `AVAILABLE` (T13) | 409 (p. ej. sin tareas completadas) |
+| `/cancel` | `OPEN`/`ASSIGNED` → `CANCELLED` | — | 409 si ya se retiró el vehículo |
 
 ## relocation
 

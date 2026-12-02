@@ -66,7 +66,7 @@ Todos los eventos los consume también **`datalake-ingest`** (regla que captura 
 
 | Evento | Productor | Consumidores | `data` |
 |---|---|---|---|
-| `TelemetryReported` | telemetry | maintenance-detector | `vehicle_id`, `battery_pct`, `km_total`, `uses_since_revision`, `location {lat, lon}` |
+| `TelemetryReported` | telemetry | maintenance-detector | `vehicle_id`, `battery_pct`, `km_total`, `uses_since_revision`, `location {lat, lon}` (`null` si nunca se ha reportado posición), `vehicle_type?`, `zone_id?` |
 | `IncidentReported` | telemetry | maintenance-detector, history | `incident_id`, `vehicle_id`, `kind` (`BREAKDOWN`, `VANDALISM`, `LOCKED`, `MISSING`, `OTHER`), `description`, `reported_by`, `reporter_role` |
 | `VehicleBatteryLow` | maintenance-detector | availability, maintenance | `vehicle_id`, `battery_pct`, `threshold` |
 | `VehicleMaintenanceRequired` | maintenance-detector | availability, maintenance | `vehicle_id`, `reason` (`USAGE`, `INCIDENT`), `details` |
@@ -83,6 +83,11 @@ Todos los eventos los consume también **`datalake-ingest`** (regla que captura 
 
 `telemetry` reacciona a `MaintenanceTaskCompleted` (`CHARGE` → batería 100 %; `INSPECTION`/`REPAIR` →
 `uses_since_revision = 0`).
+Al recibir `VehicleReturnedToService` marca como `RESOLVED` las incidencias abiertas del vehículo y
+publica `TelemetryReported` con el estado actual.
+
+`MaintenanceOrderCreated.reasons[]` toma los valores `BATTERY_LOW`, `USAGE`, `INCIDENT` o `MANUAL`.
+Las duraciones (`duration_min`, `out_of_service_min`) son minutos redondeados hacia arriba.
 
 ### Demanda y recolocación
 
