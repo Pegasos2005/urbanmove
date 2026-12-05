@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         # Añadir aquí cada nuevo microservicio con Dockerfile.
-        service: [zones, identity, profiles, reservations, rides, history, inventory, availability, telemetry, maintenance]
+        service: [zones, identity, profiles, reservations, rides, history, inventory, availability, telemetry, maintenance, relocation]
     steps:
       - uses: actions/checkout@v4
       - name: Build image

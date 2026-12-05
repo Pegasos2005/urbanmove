@@ -47,6 +47,8 @@ class AvailabilityClient:
     POST /vehicles/{id}/start-use   body {ride_id, user_id, reservation_id?}
     POST /vehicles/{id}/transition  body {to, reason, related_id, zone_id?}
       200 -> {vehicle_id, vehicle_type, zone_id, status}
+    GET  /availability?zone_id=&type=
+      200 -> [{vehicle_id, vehicle_type, zone_id, status, updated_at}]
       404 -> vehículo desconocido
       409 -> {"detail": {"message", "status", "zone_id", "vehicle_type"}}
     Ambas operaciones son idempotentes respecto a reservation_id / ride_id.
@@ -90,6 +92,26 @@ class AvailabilityClient:
             body["zone_id"] = zone_id
         response = self.client.post(f"/vehicles/{vehicle_id}/transition", json=body)
         return self._parse(vehicle_id, response)
+
+    def list_available(
+        self, zone_id: str, vehicle_type: str | None = None
+    ) -> list[VehicleSnapshot]:
+        """Vehículos `AVAILABLE` en una zona (y del tipo indicado), ordenados por id."""
+        params = {"zone_id": zone_id}
+        if vehicle_type:
+            params["type"] = vehicle_type
+        response = self.client.get("/availability", params=params)
+        if response.status_code != 200:
+            raise RuntimeError(f"Respuesta inesperada de availability: {response.status_code}")
+        return [
+            VehicleSnapshot(
+                vehicle_id=v["vehicle_id"],
+                vehicle_type=v["vehicle_type"],
+                zone_id=v["zone_id"],
+                status=v["status"],
+            )
+            for v in response.json()
+        ]
 
     @staticmethod
     def _parse(vehicle_id: str, response: httpx.Response) -> VehicleSnapshot:

@@ -47,6 +47,7 @@ y los datos semilla.
 | availability | http://localhost:8008 | http://localhost:8008/docs |
 | telemetry | http://localhost:8009 | http://localhost:8009/docs |
 | maintenance | http://localhost:8010 | http://localhost:8010/docs |
+| relocation | http://localhost:8011 | http://localhost:8011/docs |
 | app-users | http://localhost:8501 | — |
 | LocalStack | http://localhost:4566 | — |
 
@@ -97,6 +98,38 @@ Flujo de mantenimiento (token MAINTENANCE o ADMIN), todo en `:8010/maintenance-o
 (`{"zone_id": "triana"}`, vehículo `AVAILABLE`). Después `GET :8009/telemetry/bike-001` muestra
 la batería al 100 % y `GET :8006/history/vehicles/bike-001` todo el ciclo.
 
+Con la Lambda `maintenance-detector` desplegada (ver [Lambdas](#lambdas)) las órdenes se crean
+solas: `simulate_telemetry.py` baja la batería → `TelemetryReported` → la Lambda publica
+`VehicleBatteryLow` → `maintenance` abre la orden (`origin=AUTO`) y `availability` pasa el
+vehículo a `LOW_BATTERY`:
+
+```bash
+uv run python scripts/simulate_telemetry.py --vehicle bike-001 --battery 8
+curl "localhost:8010/maintenance-orders?vehicle_id=bike-001" -H "Authorization: Bearer $ADMIN"
+curl localhost:8008/vehicles/bike-001/status -H "Authorization: Bearer $ADMIN"   # LOW_BATTERY
+```
+
+### Recolocación
+
+`relocation` (`:8011/relocation-orders`) crea órdenes a mano o al recibir `DemandHotspotDetected`
+(lo publicará `relocation-planner` en la fase 09). Una orden abierta por zona destino. Para probarlo
+sin el planificador, publicar el evento a mano en el bus local:
+
+```bash
+AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1   aws --endpoint-url http://localhost:4566 events put-events --entries '[{
+    "EventBusName": "urbanmove-bus", "Source": "urbanmove.relocation-planner",
+    "DetailType": "DemandHotspotDetected",
+    "Detail": "{\"event_id\":\"demo-1\",\"event_type\":\"DemandHotspotDetected\",\"schema_version\":\"1.0\",\"timestamp\":\"2026-12-02T10:00:00+00:00\",\"source\":\"urbanmove.relocation-planner\",\"correlation_id\":\"demo-hotspot\",\"data\":{\"target_zone_id\":\"vegueta\",\"source_zone_id\":\"las-canteras\",\"vehicle_type\":\"BIKE\",\"available\":1,\"demand_last_hour\":14,\"suggested_quantity\":2,\"window_start\":\"2026-12-02T09:00:00+00:00\",\"window_end\":\"2026-12-02T10:00:00+00:00\"}}"
+  }]'
+curl localhost:8011/relocation-orders -H "Authorization: Bearer $ADMIN"     # orden AUTO CREATED
+```
+
+Después: `POST /{id}/assign` (opcional) → `POST /{id}/start` (retira hasta `quantity` bicis
+`AVAILABLE` de `las-canteras`, `WITHDRAWN`) → `POST /{id}/complete` (quedan `AVAILABLE` en
+`vegueta`; `delay_min` desde la creación). `POST /{id}/cancel` de una orden en curso devuelve los
+vehículos a la zona origen. Orden manual: `POST /relocation-orders` con
+`{"source_zone_id", "target_zone_id", "vehicle_type", "quantity"}`.
+
 Parar y borrar el entorno: `docker compose down`.
 
 ## App de usuarios
@@ -120,6 +153,7 @@ Capturas en `docs/evidencias/app-usuarios/`.
 |---|---|---|
 | `reservation-expiry` | `reservation-expiry` (retraso = TTL de reserva) | Llama a `POST /reservations/{id}/expire` |
 | `datalake-ingest` | `datalake-ingest` (todos los eventos) | Escribe en S3 `raw/`, `trusted/` o `quarantine/` |
+| `maintenance-detector` | `maintenance-detector` (`TelemetryReported`, `IncidentReported`) | Publica `VehicleBatteryLow` / `VehicleMaintenanceRequired` (umbrales `BATTERY_LOW_THRESHOLD`, `USES_BEFORE_REVISION`) |
 
 ```bash
 ./scripts/package_lambda.sh --all     # genera build/lambdas/<nombre>.zip (python3.13, x86_64)

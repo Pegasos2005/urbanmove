@@ -81,6 +81,13 @@ Todos los eventos los consume también **`datalake-ingest`** (regla que captura 
 | `MaintenanceTaskCompleted` | maintenance | telemetry, history | `order_id`, `vehicle_id`, `task_id`, `task_type`, `duration_min` |
 | `VehicleReturnedToService` | maintenance | telemetry, history | `order_id`, `vehicle_id`, `zone_id`, `out_of_service_min` |
 
+`maintenance-detector` no guarda estado: cada lectura bajo el umbral vuelve a publicar la alerta y
+un reintento de SQS puede duplicarla. Es seguro porque `maintenance` añade el motivo a la orden
+abierta del vehículo y `availability` descarta T8 si el vehículo ya no está `AVAILABLE`. Las
+alertas conservan el `correlation_id` del evento de origen. `details` de
+`VehicleMaintenanceRequired` es `{uses_since_revision, threshold}` (`USAGE`) o
+`{incident_id, kind, description}` (`INCIDENT`, solo `BREAKDOWN`/`VANDALISM`/`LOCKED`).
+
 `telemetry` reacciona a `MaintenanceTaskCompleted` (`CHARGE` → batería 100 %; `INSPECTION`/`REPAIR` →
 `uses_since_revision = 0`).
 Al recibir `VehicleReturnedToService` marca como `RESOLVED` las incidencias abiertas del vehículo y

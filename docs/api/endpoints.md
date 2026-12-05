@@ -55,7 +55,7 @@ Convenciones comunes:
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| GET | `/availability?zone_id=&type=` | USER | Vehículos `AVAILABLE` en una zona |
+| GET | `/availability?zone_id=&type=` | USER, SERVICE | Vehículos `AVAILABLE` en una zona (relocation lo usa para elegir vehículos) |
 | GET | `/availability/summary` | MAINTENANCE | Conteo por estado y zona |
 | GET | `/vehicles/{vehicle_id}/status` | USER | Estado y zona actual |
 | GET | `/vehicles?status=` | MAINTENANCE | Vehículos por estado (p. ej. `LOW_BATTERY`) |
@@ -169,6 +169,21 @@ Reglas de `maintenance` (cada paso que cambia el vehículo llama a `availability
 | POST | `/relocation-orders/{id}/start` | MAINTENANCE | `→ IN_PROGRESS` (retira vehículos de la zona origen) |
 | POST | `/relocation-orders/{id}/complete` | MAINTENANCE | `→ COMPLETED` (vehículos disponibles en la zona destino) |
 | POST | `/relocation-orders/{id}/cancel` | MAINTENANCE | `→ CANCELLED` |
+
+Reglas de `relocation` (cada paso que cambia vehículos llama a `availability`
+`POST /vehicles/{id}/transition` con `reason=RELOCATION` y `related_id=order_id`):
+
+| Ruta | Orden (desde → hasta) | Vehículos | Errores |
+|---|---|---|---|
+| `POST /relocation-orders` (body: `source_zone_id`, `target_zone_id`, `vehicle_type`, `quantity` 1–20, `notes?`) | → `CREATED` (`origin=MANUAL`) | — | 409 `ORDER_ALREADY_OPEN` (con `order_id`) si la zona destino ya tiene una orden activa; 422 si origen = destino |
+| `/assign` (body opcional `assigned_to`, por defecto quien llama) | `CREATED`/`ASSIGNED` → `ASSIGNED` | — | 409 |
+| `/start` | `CREATED`/`ASSIGNED` → `IN_PROGRESS` | hasta `quantity` `AVAILABLE` del tipo en origen → `WITHDRAWN` (T10) | 409 `NO_VEHICLES_AVAILABLE`, 409 si otra petición la está iniciando, 503 |
+| `/complete` | `IN_PROGRESS` → `COMPLETED` (`delay_min` desde `created_at`) | → `AVAILABLE` en destino (T14) | 409, 503 (reintento seguro) |
+| `/cancel` | `CREATED`/`ASSIGNED`/`IN_PROGRESS` → `CANCELLED` | si estaba `IN_PROGRESS`, → `AVAILABLE` en origen (T14) | 409, 503 |
+
+La orden guarda `vehicle_ids` (retirados), `moved_count`, `rejected_vehicle_ids` (rechazados por
+availability), `delivered_vehicle_ids` (entregados en destino) y `returned_vehicle_ids` (devueltos
+a origen al cancelar).
 
 ## history
 

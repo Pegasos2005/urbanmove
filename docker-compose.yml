@@ -148,6 +148,15 @@ services:
       MAINTENANCE_TABLE: urbanmove-maintenance
       CONSUMER_QUEUE: maintenance-events
 
+  relocation:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: relocation } }
+    ports: ["8011:8000"]
+    environment:
+      <<: *aws-env
+      RELOCATION_TABLE: urbanmove-relocation
+      CONSUMER_QUEUE: relocation-events
+
   app-users:
     build: { context: ., dockerfile: apps/users/Dockerfile }
     ports: ["8501:8501"]

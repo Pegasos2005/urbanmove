@@ -23,6 +23,7 @@ TTL="${RESERVATION_TTL_SECONDS:-600}"
 LAMBDAS=(
   "reservation-expiry|RESERVATIONS_URL=http://reservations:8000,JWT_SECRET=$JWT_SECRET,LOG_LEVEL=INFO|reservation-expiry"
   "datalake-ingest|DATALAKE_BUCKET=urbanmove-datalake-local,LOG_LEVEL=INFO|datalake-ingest"
+  "maintenance-detector|EVENT_BUS_NAME=urbanmove-bus,BATTERY_LOW_THRESHOLD=${BATTERY_LOW_THRESHOLD:-20},USES_BEFORE_REVISION=${USES_BEFORE_REVISION:-50},LOG_LEVEL=INFO|maintenance-detector"
 )
 
 deploy() {

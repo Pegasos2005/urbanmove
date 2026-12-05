@@ -6,7 +6,7 @@ from moto import mock_aws
 
 from urbanmove_common.clients import AvailabilityClient, VehicleNotAvailable
 from urbanmove_common.http import ServiceClient
-from urbanmove_common.locks import ActiveOperationExists, UserLock, VehicleLock
+from urbanmove_common.locks import ActiveOperationExists, UserLock, VehicleLock, ZoneLock
 from urbanmove_common.testing import create_table
 
 
@@ -19,8 +19,9 @@ def table():
 def test_user_and_vehicle_locks_use_their_own_prefix(table):
     UserLock(table, "thing_id", lambda _: True).acquire("x", "op-1")
     VehicleLock(table, "thing_id", lambda _: True).acquire("x", "op-2")  # no colisionan
+    ZoneLock(table, "thing_id", lambda _: True).acquire("x", "op-3")
     keys = sorted(i["thing_id"] for i in table.scan()["Items"])
-    assert keys == ["USERLOCK#x", "VEHICLELOCK#x"]
+    assert keys == ["USERLOCK#x", "VEHICLELOCK#x", "ZONELOCK#x"]
 
 
 def test_vehicle_lock_blocks_second_operation_and_recovers_finished_one(table):
@@ -79,3 +80,28 @@ def test_availability_transition_conflict():
     with pytest.raises(VehicleNotAvailable) as exc:
         _availability(handler).transition("bike-1", "WITHDRAWN", "MAINTENANCE", "mo-1")
     assert exc.value.status == "IN_USE"
+
+
+def test_availability_list_available_contract():
+    seen = {}
+
+    def handler(request: httpx.Request):
+        seen["path"] = request.url.path
+        seen["params"] = dict(request.url.params)
+        vehicle = {
+            "vehicle_id": "bike-1",
+            "vehicle_type": "BIKE",
+            "zone_id": "triana",
+            "status": "AVAILABLE",
+            "updated_at": "2026-12-02T10:00:00+00:00",
+        }
+        return httpx.Response(200, json=[vehicle])
+
+    vehicles = _availability(handler).list_available("triana", "BIKE")
+    assert seen == {"path": "/availability", "params": {"zone_id": "triana", "type": "BIKE"}}
+    assert [(v.vehicle_id, v.status) for v in vehicles] == [("bike-1", "AVAILABLE")]
+
+
+def test_availability_list_available_unexpected_status():
+    with pytest.raises(RuntimeError):
+        _availability(lambda request: httpx.Response(403)).list_available("triana")

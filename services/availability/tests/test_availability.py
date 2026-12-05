@@ -473,6 +473,9 @@ def test_list_available_by_zone_and_type(ctx):
     assert [v["vehicle_id"] for v in resp.json()] == ["bike-1", "scooter-1"]
     resp = ctx.client.get("/availability?zone_id=triana&type=SCOOTER", headers=USER)
     assert [v["vehicle_id"] for v in resp.json()] == ["scooter-1"]
+    # relocation lo consulta con token de servicio.
+    resp = ctx.client.get("/availability?zone_id=triana&type=BIKE", headers=SERVICE)
+    assert [v["vehicle_id"] for v in resp.json()] == ["bike-1"]
     assert ctx.client.get("/availability", headers=USER).status_code == 422
     assert ctx.client.get("/availability?zone_id=triana&type=CAR", headers=USER).status_code == 422
     assert ctx.client.get("/availability?zone_id=triana").status_code == 401
