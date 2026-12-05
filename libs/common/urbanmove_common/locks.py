@@ -1,7 +1,7 @@
 """Bloqueo "una operación activa por propietario" sobre la tabla propia de un servicio.
 
-Se usa en reservations (1 reserva activa por usuario), rides (1 viaje en curso por usuario) y
-maintenance (1 orden abierta por vehículo). El bloqueo es un ítem
+Se usa en reservations (1 reserva activa por usuario), rides (1 viaje en curso por usuario),
+maintenance (1 orden abierta por vehículo) y relocation (1 orden abierta por zona destino). El bloqueo es un ítem
 `<key_attr> = "<PREFIJO>#<owner_id>"` en la misma tabla, con `active_id` apuntando a la
 entidad activa. Al no tener `user_id`/`vehicle_id`, no aparece en los GSI por propietario.
 
@@ -101,3 +101,9 @@ class VehicleLock(OwnerLock):
     """Una operación activa por vehículo (maintenance)."""
 
     prefix = "VEHICLELOCK#"
+
+
+class ZoneLock(OwnerLock):
+    """Una operación activa por zona (relocation: una orden abierta por zona destino)."""
+
+    prefix = "ZONELOCK#"

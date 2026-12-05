@@ -457,7 +457,8 @@ def manual_transition(
 def list_available(
     zone_id: str = Query(..., min_length=1),
     vehicle_type: Literal["BIKE", "SCOOTER"] | None = Query(default=None, alias="type"),
-    _: Principal = Depends(require_roles(Role.USER, Role.MAINTENANCE)),
+    # SERVICE: relocation elige aquí los vehículos a retirar de la zona origen.
+    _: Principal = Depends(require_roles(Role.USER, Role.MAINTENANCE, Role.SERVICE)),
     repo: AvailabilityRepository = Depends(get_repository),
 ):
     return repo.list_available(zone_id, vehicle_type)
