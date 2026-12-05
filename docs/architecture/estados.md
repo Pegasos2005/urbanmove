@@ -126,12 +126,22 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> CREATED: DemandHotspotDetected / manual
   CREATED --> ASSIGNED
+  CREATED --> IN_PROGRESS: vehículos retirados de la zona origen
   ASSIGNED --> IN_PROGRESS: vehículos retirados de la zona origen
   IN_PROGRESS --> COMPLETED: vehículos disponibles en zona destino
   CREATED --> CANCELLED
   ASSIGNED --> CANCELLED
+  IN_PROGRESS --> CANCELLED: vehículos devueltos a la zona origen
   COMPLETED --> [*]
   CANCELLED --> [*]
 ```
 
-- Como máximo **una orden abierta por zona destino**.
+- Como máximo **una orden abierta por zona destino** (bloqueo `ZONELOCK#<zona>`). Un
+  `DemandHotspotDetected` para una zona que ya tiene orden abierta se ignora.
+- Iniciar (`start`) una orden `CREATED` la asigna a quien la inicia, igual que en mantenimiento
+  (`OPEN → IN_PROGRESS`).
+- `start` retira hasta `quantity` vehículos `AVAILABLE` del tipo en la zona origen (T10); si
+  alguno deja de estar disponible entre medias se sigue con los demás y se guarda `moved_count`.
+  Sin ningún vehículo disponible la orden no avanza (409 `NO_VEHICLES_AVAILABLE`).
+- Cancelar una orden `IN_PROGRESS` devuelve sus vehículos a la zona origen (T14 con la zona
+  origen como destino).
